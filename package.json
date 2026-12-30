@@ -1,0 +1,32 @@
+{
+  "name": "travelapp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "predev": "node scripts/copy-worker.mjs",
+    "prebuild": "node scripts/copy-worker.mjs",
+    "routes": "node --max-old-space-size=4096 scripts/precompute-sea-routes.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@mapbox/vector-tile": "^3.0.0",
+    "@photostructure/tz-lookup": "^11.8.0",
+    "@rapideditor/country-coder": "^6.0.0",
+    "docx": "^9.21.0",
+    "maplibre-gl": "^6.23.1",
+    "mediabunny": "^1.66.8",
+    "next": "^16.5.3",
+    "pbf": "^5.2.1",
+    "postgres": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "searoute-ts": "^2.3.3"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  }
+}
