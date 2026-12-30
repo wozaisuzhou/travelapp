@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMUNITY } from '../lib/features';
 import { useState } from 'react';
 import { CITIES, sortedByName } from '../lib/cities';
 import { searchPlaces } from '../lib/geocode';
@@ -15,6 +16,7 @@ import { customName, tripTitle } from '../lib/tripName';
 import { ArchiveButton, ArchivedTrips } from './Archive';
 import { askConfirm } from './Confirm';
 import Legs from './Legs';
+import MediaButton from './MediaButton';
 import Notes from './Notes';
 
 // 从“我的目标”和精选城市中选，或者搜索任意地点
@@ -146,7 +148,7 @@ function TripSwitcher({ list, lang }) {
   );
 }
 
-export default function TripPanel({ trip, goals, lang, tripList, onFocus, user }) {
+export default function TripPanel({ trip, goals, lang, tripList, onFocus, user, media, onExplore }) {
   const t = LANGUAGES[lang];
   const { home, stops, mode, roundTrip, points, legs, ready, playId } = trip;
   const [changingHome, setChangingHome] = useState(false);
@@ -279,6 +281,10 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user }
               {i > 0 && <button onClick={() => trip.moveStop(i)} aria-label={t.moveUp}>↑</button>}
               <button onClick={async () => (await askConfirm(t.askDelete(placeName(stop, lang)), t.del)) && trip.removeStop(i)} aria-label={t.remove(placeName(stop, lang))}>✕</button>
             </div>
+            <div className="stop-tools">
+              <button onClick={() => onExplore(stop)}>🎡 {t.exploreStop}</button>
+              <MediaButton place={stop} media={media} lang={lang} />
+            </div>
             <TodoList items={stop.todo} lang={lang} onRemove={(item) => trip.removeItem(i, item)} onCost={(item, amount) => trip.setItemCost(i, item, amount)} />
             <StopCosts
               title={t.cityCosts} costs={stop.costs} total={stopTotal(i)} emoji={vehicle(i)} money={money} lang={lang}
@@ -319,6 +325,7 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user }
       {legs.some((leg) => leg.mode === 'train') && <p className="hint">{t.trainNote}</p>}
       {legs.some((leg) => leg.mode === 'ship') && <p className="hint">{t.shipNote}</p>}
 
+      <Notes key={`notes-${tripList.activeId}`} value={trip.notes} onChange={trip.setNotes} lang={lang} />
       {points.length > 0 && (
         <Legs
           key={`legs-${tripList.activeId}`}
@@ -328,11 +335,9 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user }
           costOf={(i) => (i < stops.length ? stops[i].costs?.transport : home.costs?.transport)}
         />
       )}
-
-      <Notes key={`notes-${tripList.activeId}`} value={trip.notes} onChange={trip.setNotes} lang={lang} />
       {stops.length > 0 && (
-        <SharePlan autoOpen={trip.ask === 'publish'} onOpened={trip.clearAsk} trip={{ home, stops, mode, roundTrip, budget }} plan={plan} lang={lang}>
-          <PublishTrip key={tripList.activeId} autoOpen={trip.ask === 'publish'} trip={{ stops, mode }} title={title} lang={lang} user={user} />
+        <SharePlan button={!drawn.length || !home} autoOpen={trip.ask === 'share' || trip.ask === 'publish'} onOpened={trip.clearAsk} trip={{ home, stops, mode, roundTrip, budget }} plan={plan} lang={lang}>
+          {COMMUNITY && <PublishTrip key={tripList.activeId} autoOpen={trip.ask === 'publish'} trip={{ stops, mode }} title={title} lang={lang} user={user} />}
         </SharePlan>
       )}
       <Budget

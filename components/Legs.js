@@ -147,7 +147,7 @@ function Stay({ stay, lang }) {
   );
 }
 
-// 行程页只放一个按钮，详情在窗口里看。机场、车站等到打开时才查
+// 路线详情窗口，从地图底部的按钮打开。机场、车站等到打开时才查
 export default function Legs(latest) {
   const t = LANGUAGES[latest.lang];
   const [open, setOpen] = useState(false);
@@ -161,18 +161,7 @@ export default function Legs(latest) {
     onOpened();
   }, [autoOpen]);
   const props = last.current && { ...last.current, lang: latest.lang };
-  // 有走不通的段，或日期安排有问题，按钮上提醒一下
-  if (!props) return null;
-  const plan = stayPlan(props);
-  const problem = props.legs.some((leg) => leg.problem) || plan.past || plan.stays.some((s) => s.problems.length);
-  return (
-    <>
-      <button className="legs-open" onClick={() => setOpen(true)}>
-        🗺 {t.legDetails}{problem && ' ⚠️'}
-      </button>
-      {open && <LegsDialog {...props} onClose={() => setOpen(false)} />}
-    </>
-  );
+  return open && <LegsDialog {...props} onClose={() => setOpen(false)} />;
 }
 
 // 出发前的分段详情：起终点、距离、时间、日期和机场 / 车站 / 码头（以后查票用）

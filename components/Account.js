@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMUNITY } from '../lib/features';
 import { useRef, useState } from 'react';
 import { LANGUAGES } from '../lib/i18n';
 import { NICKNAME_MAX, defaultNickname } from '../lib/nickname';
@@ -48,13 +49,15 @@ export default function Account({ account, lang }) {
         {user ? (
           <>
             <p>{user.email}</p>
-            <form onSubmit={(e) => { e.preventDefault(); run(() => account.rename(nickname ?? user.nickname ?? defaultNickname(user.email))); }}>
-              <label>
-                {t.nicknameLabel}
-                <input required minLength={2} maxLength={NICKNAME_MAX} value={nickname ?? user.nickname ?? defaultNickname(user.email)} onChange={(e) => setNickname(e.target.value)} />
-              </label>
-              <button type="submit" disabled={busy}>{t.saveNickname}</button>
-            </form>
+            {COMMUNITY && (
+              <form onSubmit={(e) => { e.preventDefault(); run(() => account.rename(nickname ?? user.nickname ?? defaultNickname(user.email))); }}>
+                <label>
+                  {t.nicknameLabel}
+                  <input required minLength={2} maxLength={NICKNAME_MAX} value={nickname ?? user.nickname ?? defaultNickname(user.email)} onChange={(e) => setNickname(e.target.value)} />
+                </label>
+                <button type="submit" disabled={busy}>{t.saveNickname}</button>
+              </form>
+            )}
             <p className="hint">{sync === 'saving' ? t.saving : sync === 'error' ? t.syncError : t.synced}</p>
             <button className="primary" disabled={busy} onClick={() => run(account.signOut)}>{t.signOut}</button>
             {deleting ? (
@@ -72,7 +75,7 @@ export default function Account({ account, lang }) {
             <form onSubmit={(e) => { e.preventDefault(); run(() => account.signIn(mode, email, password, nickname ?? undefined)); }}>
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.email} aria-label={t.email} autoComplete="email" />
               <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.passwordHint} aria-label={t.password} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-              {mode === 'register' && (
+              {COMMUNITY && mode === 'register' && (
                 <label>
                   {t.nicknameLabel}
                   <input minLength={2} maxLength={NICKNAME_MAX} value={nickname ?? defaultNickname(email)} onChange={(e) => setNickname(e.target.value)} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMUNITY } from '../../lib/features';
 import { useCallback, useEffect, useState } from 'react';
 
 const ERRORS = ['bad_video', 'signed_out', 'missing', 'name_taken', 'need_nickname', 'adult', 'too_many', 'too_many_posts', 'gone', 'full', 'closed', 'bad_deadline', 'too_few'];
@@ -23,6 +24,7 @@ export function useCommunity(url, user) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (!COMMUNITY) return;
     let stale = false;
     fetch(url, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : Promise.reject()))

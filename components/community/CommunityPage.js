@@ -30,15 +30,14 @@ export default function CommunityPage({ lang, user, trips, goals, hasItem, onTog
 
   return (
     <main className="community-page">
-      <header>
-        <button onClick={onBack}>← {all.next.backToMap}</button>
+      <div className="page-top">
         <h1>🌏 {all.next.social}</h1>
-      </header>
-      <nav>
-        {TABS.map((id) => (
-          <button key={id} aria-pressed={tab === id} onClick={() => { showAll(); setTab(id); onSeen(); }}>{labels[id]}</button>
-        ))}
-      </nav>
+        <nav>
+          {TABS.map((id) => (
+            <button key={id} aria-pressed={tab === id} onClick={() => { showAll(); setTab(id); onSeen(); }}>{labels[id]}</button>
+          ))}
+        </nav>
+      </div>
 
       {tab === 'trips' && (
         <>
@@ -60,6 +59,8 @@ export default function CommunityPage({ lang, user, trips, goals, hasItem, onTog
           ))}
         </ul>
       )}
+      {/* 悬浮在底部中间，滚到哪里都能一键回地图 */}
+      <button className="to-map" onClick={onBack}>🗺️ {all.next.backToMap}</button>
     </main>
   );
 }

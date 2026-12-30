@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMUNITY } from '../lib/features';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { findCity } from '../lib/cities';
@@ -23,6 +24,8 @@ import VideoButton from './VideoButton';
 import { useNameBackfill } from './useNameBackfill';
 import { useDemo } from './useDemo';
 import { useTrip } from './useTrip';
+import { useMedia } from './useMedia';
+import { useShows } from './useShows';
 import { useUserData } from './useUserData';
 import { ConfirmHost, askConfirm } from './Confirm';
 
@@ -67,6 +70,24 @@ export default function TravelApp() {
   const trip = useTrip(lang, trips.find((t) => t.id === activeTripId) ?? trips[0], updateTrip);
 
   const demo = useDemo();
+  const media = useMedia();
+  const shows = useShows(trip.draw.segments, trip.points, media, lang);
+  // 不说的话很多人不知道城市图标能点开
+  const [cityHint, setCityHint] = useState(() => {
+    try {
+      return !localStorage.getItem('travel-city-hint');
+    } catch {
+      return true;
+    }
+  });
+  function hideCityHint() {
+    setCityHint(false);
+    try {
+      localStorage.setItem('travel-city-hint', '1');
+    } catch {
+      // 记不住就下次再提示
+    }
+  }
   const playing = !!(trip.playId || demo.playId || demo.loading);
   // 点分页就停止播放；手机上面板默认收起，点了分页要展开才看得到内容
   function showTab(next) {
@@ -90,7 +111,8 @@ export default function TravelApp() {
   const welcome = !dismissed && !playing && goals.length === 0 && data.trips.length === 1 && trip.points.length === 0 && !trip.home;
 
   // 社区是单独的一页（/community），地图留在后面，返回时不用重新加载
-  const onBoard = usePathname() === '/community';
+  const pathname = usePathname();
+  const onBoard = COMMUNITY && pathname === '/community';
   function openBoard() {
     trip.stop();
     demo.stop();
@@ -103,9 +125,10 @@ export default function TravelApp() {
   }
 
   const [after, setAfter] = useState(null); // 'own' | 'demo'：刚放完哪种动画
-  const [ask, setAsk] = useState(null); // 要行程页打开的窗口：'legs' | 'publish'
+  const [ask, setAsk] = useState(null); // 要行程页打开的窗口：'legs' | 'share' | 'publish'
   function follow(what) {
     setAfter(null);
+    setGuide(null);
     setAsk(what);
     showTab('trip');
   }
@@ -114,7 +137,7 @@ export default function TravelApp() {
   const [notices, setNotices] = useState(0);
   const [noticeCheck, setNoticeCheck] = useState(0);
   useEffect(() => {
-    if (!account.user) return setNotices(0);
+    if (!COMMUNITY || !account.user) return setNotices(0);
     let stale = false;
     const check = () =>
       fetch('/api/community?type=notices', { cache: 'no-store' })
@@ -273,6 +296,7 @@ export default function TravelApp() {
   }
 
   function explore({ lng, lat, name, names }) {
+    hideCityHint();
     setPicked(null);
     setGuide({ lng, lat, name, names, city: findCity(lng, lat) });
   }
@@ -312,7 +336,7 @@ export default function TravelApp() {
   return (
     <main>
       <CartoonMap goals={mapGoals} focus={focus} cartoon={cartoon} lang={lang} onPick={pick} onExplore={explore}
-        trip={{ avatar, legs: demo.playId ? demo.segments : trip.draw.segments, formatClock, playId: trip.playId || demo.playId,
+        trip={{ avatar, shows: demo.playId ? undefined : shows, legs: demo.playId ? demo.segments : trip.draw.segments, formatClock, playId: trip.playId || demo.playId,
           onLeg: (i) => !demo.playId && trip.setLegIndex(trip.draw.segments[i]?.leg ?? 0), onDone: () => { setAfter(demo.playId ? 'demo' : 'own'); trip.stop(); demo.stop(); } }}
       />
 
@@ -333,17 +357,23 @@ export default function TravelApp() {
           </div>
           <nav>
             <button onClick={playDemo}><b>▶ {t.demo}</b></button>
-            <button onClick={() => { setDismissed(true); openBoard(); }}><b>🤝 {t.next.social}</b></button>
+            {COMMUNITY && <button onClick={() => { setDismissed(true); openBoard(); }}><b>🤝 {t.next.social}</b></button>}
           </nav>
         </section>
       )}
 
-      {after && !playing && !picked && (
+      {after === 'demo' && !playing && !picked && (
         <NextStep
-          demo={after === 'demo'} lang={lang} onClose={() => setAfter(null)}
-          onPlan={() => follow('legs')} onShare={() => follow('publish')}
+          lang={lang} onClose={() => setAfter(null)}
           onStart={() => { setAfter(null); openTrip(); }}
         />
+      )}
+
+      {cityHint && !welcome && !guide && !picked && !playing && after !== 'demo' && (
+        <div className="city-hint" role="status">
+          <span>👆 {t.cityHint}</span>
+          <button onClick={hideCityHint} aria-label={t.close}>✕</button>
+        </div>
       )}
 
       <div className="journey-bar">
@@ -352,6 +382,7 @@ export default function TravelApp() {
         ) : picked ? null : trip.draw.segments.length > 0 ? (
           <>
             <button className="journey" onClick={play}>▶ {t.play}</button>
+            <button className="bar-book" onClick={() => follow('legs')}>🗺 {t.routeBook}{trip.legs.some((leg) => leg.problem) && ' ⚠️'}</button>
             <VideoButton
               key={activeTripId}
               legs={trip.draw.segments}
@@ -361,12 +392,14 @@ export default function TravelApp() {
               cartoon={cartoon}
               lang={lang}
               avatar={avatar}
+              shows={shows}
             />
+            <button className="bar-share" onClick={() => follow('share')}>📤 {t.share}</button>
           </>
         ) : !welcome && trip.points.length === 0 && (
           <button className="journey" onClick={playDemo}>▶ {t.demo}</button>
         )}
-        {!playing && !picked && !welcome && (
+        {COMMUNITY && !playing && !picked && !welcome && (
           <button className="social" onClick={openBoard}>
             🤝 {t.next.social}{notices > 0 && <span className="badge">{notices}</span>}
           </button>
@@ -386,6 +419,12 @@ export default function TravelApp() {
           <TripPanel
             key={activeTripId}
             trip={{ ...trip, play, ask, clearAsk: () => setAsk(null) }} goals={goals}
+            media={media}
+            onExplore={(place) => {
+              setFocus({ lng: place.lng, lat: place.lat });
+              if (window.innerWidth <= 640) setCollapsed(true);
+              explore(place);
+            }}
             user={account.user}
             onFocus={(place) => setFocus({ lng: place.lng, lat: place.lat })}
             lang={lang}

@@ -1,8 +1,10 @@
 import { currentUser, fail, readJson } from '../../../lib/server/auth.js';
+import { COMMUNITY } from '../../../lib/features.js';
 import { Refused, act, listPlaces, listPosts, nicknameOf, noticeCount } from '../../../lib/server/community.js';
 
 // 浏览不用登录
 export async function GET(request) {
+  if (!COMMUNITY) return fail('gone', 404);
   const params = new URL(request.url).searchParams;
   const user = await currentUser();
   const nickname = user ? await nicknameOf(user.id) : null;
@@ -19,6 +21,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  if (!COMMUNITY) return fail('gone', 404);
   const user = await currentUser();
   if (!user) return fail('signed_out', 401);
   const body = await readJson(request, 200_000);

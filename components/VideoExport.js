@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANGUAGES } from '../lib/i18n';
 
-export default function VideoExport({ legs, places, route, name, cartoon, lang, avatar }) {
+export default function VideoExport({ legs, places, route, name, cartoon, lang, avatar, shows }) {
   const t = LANGUAGES[lang];
   const [format, setFormat] = useState('landscape');
   const [title, setTitle] = useState(name || (route.length > 1 ? `${route[0]} → ${route.find((name, i) => i && name !== route[0]) ?? route[1]}` : ''));
@@ -43,7 +43,7 @@ export default function VideoExport({ legs, places, route, name, cartoon, lang, 
       // 编码库较大，点了导出才加载
       const { exportVideo } = await import('../lib/exportVideo');
       const blob = await exportVideo({
-        legs, places, format, cartoon, lang, avatar, route, cards, title: title.trim() || t.title,
+        legs, places, format, cartoon, lang, avatar, route, cards, shows, title: title.trim() || t.title,
         signal: abort.signal,
         onProgress: setProgress,
       });
@@ -83,6 +83,7 @@ export default function VideoExport({ legs, places, route, name, cartoon, lang, 
               <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} />
             </label>
           )}
+          {!still && !shows?.some((x) => x.some((m) => !m.search)) && <p className="hint">{t.media.tip}</p>}
           <button className="primary" onClick={start} disabled={!legs.length}>{still ? `🖼 ${t.vMakeImage}` : `🎬 ${t.exportMp4}`}</button>
           {file && (
             <div className="result">

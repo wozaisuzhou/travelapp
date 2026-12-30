@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMUNITY } from '../lib/features';
 import { useEffect, useState } from 'react';
 import { routeUrl } from '../lib/apps';
 import { cityIconUrl } from '../lib/cityIcons';
@@ -136,7 +137,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
         )}
       />
 
-      <Places key={shared} title={`👥 ${t.c.fromTravellers}`} area={{ name, lng, lat }} lang={lang} user={user} hasItem={hasItem} onToggleItem={onToggleItem} tripList={tripList} />
+      {COMMUNITY && <Places key={shared} title={`👥 ${t.c.fromTravellers}`} area={{ name, lng, lat }} lang={lang} user={user} hasItem={hasItem} onToggleItem={onToggleItem} tripList={tripList} />}
 
       {!city && nearby.status === 'loading' && <p className="hint">{t.loading}</p>}
       {!city && nearby.status === 'error' && (
@@ -145,7 +146,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
         </p>
       )}
 
-      <p className="hint">{t.itemHint}</p>
+      <p className="hint">{COMMUNITY ? t.itemHint : t.itemHintSolo}</p>
       <div className="list-head">
         <h3>🎡 {t.sights}</h3>
         <button onClick={() => setShowInfo('plan')}>📅 {t.plan.short}</button>

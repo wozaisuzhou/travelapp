@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import {
   addRouteLayers, ease, followCenter, kmPerPixel, legDuration, legZoom, line, travelled, walker,
 } from '../lib/tripAnimation';
+import { showcase } from '../lib/showcase';
 import { VEHICLES } from '../lib/vehicles';
 
 // 视野内要让出的面板区域
@@ -15,11 +16,11 @@ function viewPadding(map) {
     : { left: 0, top: 0, right: 0, bottom: Math.round(clientHeight * 0.4) };
 }
 
-export function useTripAnimation(mapRef, { legs, playId, onLeg, onDone, formatClock, avatar }) {
+export function useTripAnimation(mapRef, { legs, playId, onLeg, onDone, formatClock, avatar, shows }) {
   const data = useRef({ route: line([]), trail: line([]) });
   const callbacks = useRef({});
   useEffect(() => {
-    callbacks.current = { onLeg, onDone, formatClock };
+    callbacks.current = { onLeg, onDone, formatClock, shows };
   });
 
   // 切换地图样式后图层会丢失，需要重新添加
@@ -50,6 +51,7 @@ export function useTripAnimation(mapRef, { legs, playId, onLeg, onDone, formatCl
     let cars = [];
     let frame;
     let timer;
+    let closeShow;
     let follow = true;
     let finished = false;
     const stopFollowing = () => (follow = false); // 用户拖动地图后不再跟随
@@ -135,19 +137,29 @@ export function useTripAnimation(mapRef, { legs, playId, onLeg, onDone, formatCl
           setLine('trail', [...legs.slice(0, index), { mode: leg.mode, coords: path.travelled(head) }]);
           if (follow) map.jumpTo({ center: followCenter(path, head, unit) });
           if (t < 1) frame = requestAnimationFrame(step);
-          else if (index + 1 < legs.length) timer = setTimeout(() => fly(index + 1), 600);
-          else {
-            finished = true;
-            timer = setTimeout(() => callbacks.current.onDone(), 2000); // 停一下，让人看清总时间
-          }
+          else arrive(index);
         };
         frame = requestAnimationFrame(step);
       }, 1300);
+    }
+    // 到站：有照片或视频就先放完，再出发
+    function arrive(index) {
+      const go = () => {
+        if (index + 1 < legs.length) timer = setTimeout(() => fly(index + 1), 600);
+        else {
+          finished = true;
+          timer = setTimeout(() => callbacks.current.onDone(), 2000); // 停一下，让人看清总时间
+        }
+      };
+      const items = callbacks.current.shows?.[index];
+      if (!items?.length) return go();
+      timer = setTimeout(() => (closeShow = showcase(map.getContainer().parentElement, items, go)), 500);
     }
     fly(0);
 
     return () => {
       clearTimeout(timer);
+      closeShow?.();
       cancelAnimationFrame(frame);
       map.off('dragstart', stopFollowing);
       removeCars();

@@ -12,7 +12,7 @@ npm run dev
 - 搜索地点，或直接点击地图，把它设为目标
 - 目标以“护照贴纸”展示，按国家分组，分“想去 / 去过”两页。点贴纸打卡、加入行程、看攻略或删除
 - 点城市图标查看景点和美食。精选城市在 `lib/cities.js`（图标在 `lib/cityIcons.js`），其他地点实时查询 Overpass
-- “行程”页：设出发城市和目的地，选飞机 / 火车 / 汽车 / 轮船，播放路线动画。汽车用 OSRM、火车用 OpenRailRouting（都是公共演示服务器，仅限少量使用），轮船用 searoute-ts 离线航道（节点很稀，再用 `lib/waterPath.js` 按地图水域数据校正，避免压过陆地）
+- “行程”页：设出发城市和目的地，选飞机 / 火车 / 汽车 / 轮船，播放路线动画。汽车和地点搜索用 Geoapify（在 `.env.local` 里设 `GEOAPIFY_API_KEY`）、火车用 OpenRailRouting（公共演示服务器，仅限少量使用），轮船用 searoute-ts 离线航道（节点很稀，再用 `lib/waterPath.js` 按地图水域数据校正，避免压过陆地）
 - 行程页可把动画导出为 MP4（16:9 或 9:16，1080p，30 帧），在浏览器里逐帧渲染（`lib/exportVideo.js`）。画面自带 OpenStreetMap 署名，请保留
 - 右上角切换卡通 / 普通地图
 - 支持 English（默认）、中文、日本語；新增语言改 `lib/i18n.js`
@@ -20,10 +20,10 @@ npm run dev
 - 可建多个行程；可选头像或上传图片，跟随交通工具出现在动画和导出视频里
 - 需要 Node 22.13 以上。上线必须用 HTTPS。尚无邮箱验证和找回密码
 
-地图瓦片：OpenFreeMap（OpenStreetMap 数据）。地点搜索：Nominatim 公共服务，
-限每秒 1 次请求（按整个应用计）；正式上线、用户变多时需换成自建或付费服务。
+地图瓦片：OpenFreeMap（OpenStreetMap 数据）。地点搜索：Geoapify（经 `/api/geo`，结果缓存在数据库）。
+Geoapify 免费额度每天 3000 点、每秒 5 次，要求保留 “Powered by Geoapify” 署名；用户变多时升级套餐。
 
-其他轮船航线由 `/api/sea-route` 在服务器上计算，结果和水域瓦片缓存在 `.cache/`（需要能写磁盘的 Node 服务器，无服务器平台要换成外部存储）。
+其他轮船航线由 `/api/sea-route` 在服务器上计算，结果缓存在数据库，水域瓦片缓存在磁盘（Vercel 上是 /tmp）。
 
 热门城市之间的轮船航线预先生成在 `public/sea-routes/`，用 `npm run routes` 重新生成。
 
@@ -54,3 +54,7 @@ YOUTUBE_API_KEY=你的密钥
 ## 翻译
 
 社区里别人写的内容，原文和界面语言不同时有“翻译”按钮。目前用浏览器自带的翻译（电脑版 Chrome 138+、安卓版 Chrome 161+），其他浏览器不显示按钮。实现在 `lib/translate.js`，以后换翻译服务改这里。
+
+## 功能开关
+
+社区（结伴、地点推荐）目前隐藏。把 [lib/features.js](lib/features.js) 里的 `COMMUNITY` 改成 `true` 后重新构建即可恢复。

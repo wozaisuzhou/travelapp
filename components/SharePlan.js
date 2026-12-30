@@ -7,7 +7,7 @@ import { LANGUAGES } from '../lib/i18n';
 import { shareLink } from '../lib/share';
 
 // plan 是导出文档用的内容，trip 是生成链接用的原始行程
-export default function SharePlan({ trip, plan, lang, autoOpen, onOpened, children }) {
+export default function SharePlan({ trip, plan, lang, autoOpen, onOpened, button, children }) {
   const t = LANGUAGES[lang];
   const [includeHome, setIncludeHome] = useState(true);
   const [includeBudget, setIncludeBudget] = useState(true);
@@ -44,7 +44,7 @@ export default function SharePlan({ trip, plan, lang, autoOpen, onOpened, childr
 
   return (
     <>
-      <button className="share-open" onClick={() => dialog.current.showModal()}>📤 {t.share}</button>
+      {button && <button className="share-open" onClick={() => dialog.current.showModal()}>📤 {t.share}</button>}
       <dialog ref={dialog} className="account share" aria-label={t.share}>
         <header>
           <h2>📤 {t.share}</h2>
