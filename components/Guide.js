@@ -71,17 +71,21 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
     </button>
   );
 
-  // 路线和官网（订票、订位、订房在官网上完成）
+  // 官网（订票、订位、订房在官网上完成）
+  const siteButton = (place) =>
+    place.website && (
+      <a href={place.website} target="_blank" rel="noopener noreferrer" title={t.info.website} aria-label={`${t.info.website}: ${place.name}`}>
+        🔗
+      </a>
+    );
+
+  // 路线和官网。酒店只给官网
   const goButtons = (place) => (
     <>
       <a href={routeUrl({ lat: place.lat, lng: place.lng, query: `${place.name} ${area}` })} target="_blank" rel="noopener" title={t.info.route} aria-label={`${t.info.route}: ${place.name}`}>
         🧭
       </a>
-      {place.website && (
-        <a href={place.website} target="_blank" rel="noopener noreferrer" title={t.info.website} aria-label={`${t.info.website}: ${place.name}`}>
-          🔗
-        </a>
-      )}
+      {siteButton(place)}
     </>
   );
 
@@ -197,7 +201,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
                   {hotel.name}
                   {hotel.stars > 0 && <small>{'★'.repeat(hotel.stars)}</small>}
                 </span>
-                {goButtons(hotel)}
+                {siteButton(hotel)}
                 {videoButton(hotel.name)}
                 {tripButton('hotel', hotel.name)}
               </li>
