@@ -344,6 +344,7 @@ export default function TravelApp() {
       {welcome && !picked && !guide && (
         <section className="welcome" aria-label={t.about.headline}>
           <button className="welcome-close" onClick={() => setDismissed(true)} aria-label={t.close}>✕</button>
+          <img className="welcome-logo" src="/brand/site-mark.svg" alt="" />
           <h1>{t.about.headline}</h1>
           <p>{t.about.intro}</p>
           {/* 两个主按钮并排：动画视频和规划行程；示范和社区在下面 */}

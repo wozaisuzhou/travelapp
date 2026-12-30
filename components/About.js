@@ -18,6 +18,7 @@ function AboutDialog({ lang, onClose }) {
         <h2>{t.about.title}</h2>
         <button onClick={onClose} aria-label={t.close}>✕</button>
       </header>
+      <img className="studio-logo" src="/brand/studio-logo.svg" alt="SHUNJI Development Studio" />
       <p className="lead">{t.about.headline}</p>
       <p>{t.about.intro}</p>
       <ol>

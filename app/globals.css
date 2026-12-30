@@ -660,3 +660,8 @@ main:has(.showcase) .trip-clock, main:has(.showcase) .trip-avatar { visibility: 
 .guide .my-list .found li button { width: 100%; padding: 4px 8px; text-align: left; box-shadow: none; }
 .guide .my-list .found small { line-height: 1.3; }
 .guide .my-list .picked-address { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
+
+/* 网站标志和工作室 LOGO */
+.welcome-logo { display: block; width: 60px; height: 60px; margin: 0 auto 8px; }
+.about .studio-logo { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 12px; border-radius: 14px; }
+@media (max-width: 640px) { .welcome-logo { width: 44px; height: 44px; margin-bottom: 4px; } }
