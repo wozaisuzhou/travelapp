@@ -1,6 +1,7 @@
 // 地点搜索和坐标反查
 import { fail } from '../../../lib/server/auth.js';
 import { cached, expectOk, tooMany } from '../../../lib/server/geoapify.js';
+import { knownCities } from '../../../lib/server/knownCities.js';
 
 const LANGS = ['en', 'zh', 'ja', 'fr'];
 // 香港、澳门的地区代码不一定给，按时区认
@@ -53,7 +54,12 @@ export async function GET(request) {
       return Response.json({ places });
     }
     if (!text || (type === 'near' && !at)) return fail('bad_request', 400);
-    const query = { text, lang, limit: type === 'near' ? '5' : '6', format: 'json' };
+    if (type !== 'near') {
+      const known = knownCities(text, lang);
+      if (known.length) return Response.json({ places: known });
+    }
+    // 大小写不同的同一个词只查一次
+    const query = { text: text.toLowerCase(), lang, limit: type === 'near' ? '5' : '6', format: 'json' };
     // near：在一座城市周围 50 公里内找店名或地址
     if (type === 'near') query.filter = `circle:${at.lng.toFixed(2)},${at.lat.toFixed(2)},50000`;
     const search = (extra, keep = () => true) =>
