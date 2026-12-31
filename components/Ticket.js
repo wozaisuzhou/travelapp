@@ -43,7 +43,11 @@ function Via({ via, lang, onSelect }) {
         <button
           key={`${place.lng},${place.lat},${place.detail}`}
           className="found"
-          onClick={() => onSelect({ name: place.name, names: place.names, lng: place.lng, lat: place.lat })}
+          onClick={() => {
+            onSelect({ name: place.name, names: place.names, lng: place.lng, lat: place.lat });
+            setText('');
+            setState({ results: [] });
+          }}
         >
           {place.detail}
         </button>

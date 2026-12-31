@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACT_EMAIL, TEAM } from '../lib/about';
 import { LANGUAGES } from '../lib/i18n';
+import LegalLinks from './LegalLinks';
 
 function AboutDialog({ lang, onClose }) {
   const t = LANGUAGES[lang];
@@ -18,7 +19,7 @@ function AboutDialog({ lang, onClose }) {
         <h2>{t.about.title}</h2>
         <button onClick={onClose} aria-label={t.close}>✕</button>
       </header>
-      <img className="studio-logo" src="/brand/studio-logo.svg" alt="SHUNJI Development Studio" />
+      <img className="studio-logo" src="/brand/studio-logo.svg" alt="SHUNJI Studio" />
       <p className="lead">{t.about.headline}</p>
       <p>{t.about.intro}</p>
       <ol>
@@ -42,6 +43,7 @@ function AboutDialog({ lang, onClose }) {
           {t.about.contact}: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>
       )}
+      <LegalLinks lang={lang} />
     </dialog>
   );
 }

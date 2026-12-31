@@ -1,6 +1,6 @@
 'use client';
 
-import { STUDIO } from '../lib/about';
+import { BRAND } from '../lib/about';
 import * as maplibregl from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
 import { LANGUAGES } from '../lib/i18n';
@@ -30,9 +30,6 @@ function arrangeMarkers(map, items) {
     if (leader.tag.textContent !== label) leader.tag.textContent = label;
   }
 }
-
-// 地图右下角的署名里带上工作室
-const STUDIO_CREDIT = `<span class="studio-credit"><img src="${STUDIO.mark}" alt="" width="16" height="16">${STUDIO.name}</span>`;
 
 export default function CartoonMap({ goals, focus, cartoon, lang, onPick, onExplore, trip }) {
   const container = useRef(null);
@@ -99,7 +96,7 @@ export default function CartoonMap({ goals, focus, cartoon, lang, onPick, onExpl
 
     if (attributionRef.current) map.removeControl(attributionRef.current);
     attributionRef.current = new maplibregl.AttributionControl({
-      customAttribution: [STUDIO_CREDIT, LANGUAGES[lang].attribution],
+      customAttribution: LANGUAGES[lang].attribution,
     });
     map.addControl(attributionRef.current, 'bottom-right');
   }, [lang]);
@@ -151,5 +148,13 @@ export default function CartoonMap({ goals, focus, cartoon, lang, onPick, onExpl
     if (focus) mapRef.current.flyTo({ center: [focus.lng, focus.lat], zoom: 9, duration: 2500 });
   }, [focus]);
 
-  return <div ref={container} className="map" />;
+  return (
+    <>
+      <div ref={container} className="map" />
+      <span className="studio-badge">
+        <img src={BRAND.mark} alt="" width="34" height="34" />
+        <span style={{ fontFamily: BRAND.font }}>{BRAND.parts[0]}<b>{BRAND.parts[1]}</b></span>
+      </span>
+    </>
+  );
 }

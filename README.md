@@ -11,7 +11,7 @@ npm run dev
 
 - 搜索地点，或直接点击地图，把它设为目标
 - 目标以“护照贴纸”展示，按国家分组，分“想去 / 去过”两页。点贴纸打卡、加入行程、看攻略或删除
-- 点城市图标查看景点和美食。精选城市在 `lib/cities.js`（图标在 `lib/cityIcons.js`），其他地点实时查询 Overpass
+- 点城市图标查看景点和美食。精选城市在 `lib/cities.js`（图标在 `lib/cityIcons.js`），其他地点的景点、美食、酒店、车站经 `/api/places` 查 Geoapify
 - “行程”页：设出发城市和目的地，选飞机 / 火车 / 汽车 / 轮船，播放路线动画。汽车和地点搜索用 Geoapify（在 `.env.local` 里设 `GEOAPIFY_API_KEY`）、火车用 OpenRailRouting（公共演示服务器，仅限少量使用），轮船用 searoute-ts 离线航道（节点很稀，再用 `lib/waterPath.js` 按地图水域数据校正，避免压过陆地）
 - 行程页可把动画导出为 MP4（16:9 或 9:16，1080p，30 帧），在浏览器里逐帧渲染（`lib/exportVideo.js`）。画面自带 OpenStreetMap 署名，请保留
 - 右上角切换卡通 / 普通地图

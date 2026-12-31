@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_AVATAR } from '../lib/defaultAvatar';
 import { COMMUNITY } from '../lib/features';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,6 +17,7 @@ import Guide from './Guide';
 import NextStep from './NextStep';
 import Account from './Account';
 import AboutLink from './About';
+import Feedback from './Feedback';
 import AvatarPicker from './AvatarPicker';
 import Passport from './Passport';
 import SharedTrip from './SharedTrip';
@@ -48,7 +50,8 @@ function loadLanguage() {
 export default function TravelApp() {
   const account = useUserData();
   const { data, update } = account;
-  const { goals, activeTripId, avatar } = data;
+  const { goals, activeTripId } = data;
+  const avatar = data.avatar?.none ? null : (data.avatar ?? DEFAULT_AVATAR);
   // 归档的行程不出现在任何选择框里
   const trips = data.trips.filter((t) => !t.archived);
   const archived = data.trips.filter((t) => t.archived);
@@ -273,7 +276,7 @@ export default function TravelApp() {
     setBusy(true);
     setMessage(null);
     try {
-      const found = await searchPlaces(text, lang);
+      const found = await searchPlaces(text, lang, trip.stops.at(-1));
       setResults(found);
       if (!found.length) setMessage(['notFound']);
     } catch {
@@ -344,7 +347,7 @@ export default function TravelApp() {
       {welcome && !picked && !guide && (
         <section className="welcome" aria-label={t.about.headline}>
           <button className="welcome-close" onClick={() => setDismissed(true)} aria-label={t.close}>✕</button>
-          <img className="welcome-logo" src="/brand/site-mark.svg" alt="" />
+          <img className="welcome-logo" src="/brand/trippigeon-mark.svg" alt="" />
           <h1>{t.about.headline}</h1>
           <p>{t.about.intro}</p>
           {/* 两个主按钮并排：动画视频和规划行程；示范和社区在下面 */}
@@ -445,6 +448,9 @@ export default function TravelApp() {
             aria-label={t.searchLabel}
           />
           <button type="submit" disabled={busy}>{busy ? '…' : t.search}</button>
+          {(results.length > 0 || message) && (
+            <button type="button" onClick={() => { setQuery(''); setResults([]); setMessage(null); }} title={t.close} aria-label={t.close}>✕</button>
+          )}
         </form>
 
         {message && (
@@ -482,14 +488,17 @@ export default function TravelApp() {
         />
           </>
         )}
-        <AboutLink lang={lang} />
+        <div className="panel-links">
+          <Feedback lang={lang} email={account.user?.email} />
+          <AboutLink lang={lang} />
+        </div>
       </aside>
 
       <ConfirmHost lang={lang} />
 
       <div className="toolbar">
         <Account account={account} lang={lang} />
-        <AvatarPicker avatar={avatar} onChange={(value) => update((d) => ({ ...d, avatar: value }))} lang={lang} />
+        <AvatarPicker avatar={avatar} onChange={(value) => update((d) => ({ ...d, avatar: value ?? { none: true } }))} lang={lang} />
         <select value={lang} onChange={(e) => changeLanguage(e.target.value)} aria-label={t.language}>
           {Object.entries(LANGUAGES).map(([code, { label }]) => (
             <option key={code} value={code}>{label}</option>

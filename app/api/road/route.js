@@ -13,7 +13,7 @@ function parsePoint(text) {
 // 返回 null 表示两地之间没有公路
 function shape(from, to) {
   return (res) => {
-    if (res.status === 400 && /unconnected|No suitable edges|No path/i.test(res.body?.message)) return null;
+    if (res.status === 400 && /unconnected|No suitable edges|No path|Too long distance/i.test(res.body?.message)) return null;
     const { geometry, properties } = expectOk(res).features[0];
     const coords = geometry.coordinates.flat();
     // 起终点离公路太远（例如在海上）时，结果没有意义
@@ -28,6 +28,7 @@ function shape(from, to) {
 const NUDGES = [[0.012, 0.006], [-0.012, 0.006], [0.012, -0.006], [-0.012, -0.006]];
 
 async function findRoute(from, to) {
+  if (distanceKm(from, to) > 9500) return null; // 服务不算这么长的路线
   const ask = (a, b) => {
     const waypoints = `lonlat:${a}|lonlat:${b}`;
     return cached('routing', { waypoints, mode: 'drive' }, shape(a, b), 'snap');

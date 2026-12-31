@@ -127,5 +127,12 @@ export function useUserData() {
     forget();
   }
 
-  return { data: state.data, update, user, sync, storageFailed, signIn, signOut, deleteAccount, rename };
+  // 忘记密码：发重置链接；从链接回来后设新密码并直接登录
+  const requestReset = (email, lang) => api('/api/auth/reset', 'POST', { action: 'request', email, lang });
+  async function resetPassword(token, password) {
+    await api('/api/auth/reset', 'POST', { action: 'reset', token, password });
+    await adopt((await api('/api/auth', 'GET')).user);
+  }
+
+  return { data: state.data, update, user, sync, storageFailed, signIn, signOut, deleteAccount, rename, requestReset, resetPassword };
 }

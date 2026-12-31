@@ -7,6 +7,9 @@ const LANGS = ['en', 'zh', 'ja', 'fr'];
 // 香港、澳门的地区代码不一定给，按时区认
 const SPECIAL = { 'Asia/Hong_Kong': 'CN-HK', 'Asia/Macau': 'CN-MO' };
 
+// 店名里的通用词。地图上常只记简称（Hali Country Hotel 记作 Hali），全名查不到时去掉它们再查
+const GENERIC = /\b(?:hotel|hostel|guest ?house|inn|lodge|resort|motel|apartments?|country|farm ?stay|restaurant|cafe|bed (?:and|&) breakfast|b&b)\b|酒店|宾馆|旅馆|民宿|餐厅|ホテル/gi;
+
 // 地图数据里记录的各语言名字
 function namesOf(tags = {}, lang, name) {
   const names = {
@@ -62,9 +65,28 @@ export async function GET(request) {
     const query = { text: text.toLowerCase(), lang, limit: type === 'near' ? '5' : '6', format: 'json' };
     // near：在一座城市周围 50 公里内找店名或地址
     if (type === 'near') query.filter = `circle:${at.lng.toFixed(2)},${at.lat.toFixed(2)},50000`;
+    // 范围大时类别一多服务会什么都不返回
+    const byName = (name, radius, categories = 'accommodation,catering,tourism') => {
+      const params = { categories, filter: `circle:${at.lng.toFixed(2)},${at.lat.toFixed(2)},${radius}`, name, limit: '5', lang };
+      return cached('../v2/places', params, (res) => expectOk(res).features.map((feature) => toPlace(feature.properties, lang)));
+    };
     const search = (extra, keep = () => true) =>
       cached('geocode/search', { ...query, ...extra }, (res) => expectOk(res).results.filter(keep).map((r) => toPlace(r, lang)));
-    if (type === 'near') return Response.json({ places: await search() });
+    // 去掉通用词后剩下的连接词和标点也去掉（“Hotel & Restaurant”会剩个 &）
+    const short = query.text.replace(GENERIC, ' ').replace(/(?<=^|\s)(?:&|and|the|[-–|,.()/+])(?=\s|$)|[,()|]/g, ' ').replace(/\s+/g, ' ').trim();
+    const shorter = short.length >= 2 && short !== query.text ? short : null;
+    if (type === 'near') {
+      let places = await search();
+      // 文字搜索带范围时查不到简称，还常匹配到别家（只对上了通用词），改按名字查附近的住宿、餐馆和景点
+      if (shorter && !places.some((p) => p.name.toLowerCase().includes(shorter))) {
+        let named = await byName(shorter, 50000);
+        // 还带着国家、地区名的（“hali iceland”），只用第一个词再查
+        const [first, ...rest] = shorter.split(' ');
+        if (!named.length && rest.length && first.length >= 3) named = await byName(first, 50000);
+        places = [...named, ...places].slice(0, 5);
+      }
+      return Response.json({ places });
+    }
     // 只按文字搜，车站、路牌常排在同名城市前面，所以另查一次城市放最前
     const [cities, all] = await Promise.all([// type=city 偶尔返回街道等，名字要就是城市名
       search({ type: 'city' }, (r) => r.result_type === 'city' && r.rank?.match_type === 'full_match' && (!r.name || !r.city || r.name === r.city)), search()]);
@@ -73,7 +95,13 @@ export async function GET(request) {
     // 名字完全对得上的再提前（搜“京都”时，京都市排在东京都前面）
     const plain = (name) => name.toLowerCase().replace(/市$/, '');
     const exact = (p) => Number(plain(p.name) === plain(text));
-    return Response.json({ places: places.sort((a, b) => exact(b) - exact(a)).slice(0, 6) });
+    places.sort((a, b) => exact(b) - exact(a));
+    // 查到的名字里根本没有那个简称（多半只对上了通用词），就把简称的结果排在前面
+    // 店名到处都有重名，带着行程位置时，把附近的简称结果排在前面
+    let extra = shorter && at ? await byName(shorter.split(' ')[0], 300000, 'accommodation') : [];
+    if (shorter && !extra.length && !places.some((p) => p.name.toLowerCase().includes(shorter))) extra = await search({ text: shorter });
+    const same = (a, b) => a.lng === b.lng && a.lat === b.lat;
+    return Response.json({ places: [...extra, ...places.filter((p) => !extra.some((x) => same(x, p)))].slice(0, 6) });
   } catch (error) {
     console.error('geo:', error.message);
     return fail('search_failed', 502);

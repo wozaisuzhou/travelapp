@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './globals.css';
 
 export const metadata = {
-  title: 'Cartoon Travel Map',
+  title: 'TripPigeon',
   description: 'Collect your travel goals on a cartoon world map',
 };
 

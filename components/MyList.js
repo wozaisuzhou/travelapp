@@ -85,6 +85,9 @@ export default function MyList({ area, lang, user, items, links, hasItem, onTogg
             <button type="button" onClick={find} disabled={search.status === 'busy'} title={t.search} aria-label={t.search}>
               {search.status === 'busy' ? '…' : '🔍'}
             </button>
+            {(search.results.length > 0 || search.status === 'none' || search.status === 'failed') && (
+              <button type="button" onClick={() => setSearch({ status: '', results: [] })} title={t.close} aria-label={t.close}>✕</button>
+            )}
           </div>
           {search.results.length > 0 && (
             <ul className="found">

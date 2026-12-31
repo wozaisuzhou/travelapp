@@ -20,7 +20,7 @@ import MediaButton from './MediaButton';
 import Notes from './Notes';
 
 // 从“我的目标”和精选城市中选，或者搜索任意地点
-function PlacePicker({ label, goals, lang, onSelect }) {
+function PlacePicker({ label, goals, lang, near, onSelect }) {
   const t = LANGUAGES[lang];
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -33,12 +33,18 @@ function PlacePicker({ label, goals, lang, onSelect }) {
     setStatus('');
   }
 
+  function clear() {
+    setQuery('');
+    setResults([]);
+    setStatus('');
+  }
+
   async function search(e) {
     e.preventDefault();
     if (!query.trim() || status === 'busy') return;
     setStatus('busy');
     try {
-      const found = await searchPlaces(query.trim(), lang);
+      const found = await searchPlaces(query.trim(), lang, near);
       setResults(found);
       setStatus(found.length ? '' : 'notFound');
     } catch {
@@ -70,6 +76,9 @@ function PlacePicker({ label, goals, lang, onSelect }) {
       <form onSubmit={search}>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.orSearch} aria-label={`${label} - ${t.search}`} />
         <button type="submit" disabled={status === 'busy'}>{status === 'busy' ? '…' : '🔍'}</button>
+        {(results.length > 0 || status === 'notFound' || status === 'searchFailed') && (
+          <button type="button" onClick={clear} title={t.close} aria-label={t.close}>✕</button>
+        )}
       </form>
       {(status === 'notFound' || status === 'searchFailed') && <p className="message">{t[status]}</p>}
       {results.length > 0 && (
@@ -275,6 +284,7 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user, 
       {(!home || changingHome) && (
         <PlacePicker
           label={t.chooseHome}
+          near={stops[0]}
           goals={goals}
           lang={lang}
           onSelect={(place) => {
@@ -309,7 +319,7 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user, 
           </li>
         ))}
       </ol>
-      <PlacePicker label={t.addStop} goals={goals} lang={lang} onSelect={trip.addStop} />
+      <PlacePicker label={t.addStop} goals={goals} lang={lang} near={stops.at(-1)} onSelect={trip.addStop} />
 
       <h3>🧳 {t.transport}</h3>
       <div className="modes">

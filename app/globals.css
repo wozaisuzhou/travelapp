@@ -231,6 +231,7 @@ button[aria-pressed='true'] { background: var(--sun); }
 .account header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .account h2 { font-size: 20px; }
 .account form { display: grid; gap: 10px; margin-top: 10px; }
+.account { max-height: calc(100% - 24px); overflow-y: auto; }
 .account .primary { width: 100%; margin-top: 8px; background: var(--sun); }
 .account .link { display: block; margin-top: 12px; padding: 0; border: 0; background: none; box-shadow: none; text-decoration: underline; }
 .vehicle { pointer-events: none; z-index: 1; filter: drop-shadow(3px 5px 2px rgba(74, 59, 50, 0.35)); }
@@ -542,6 +543,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .export .formats { display: flex; gap: 8px; }
 .export .formats button { flex: 1; padding: 10px 6px; font-size: 14px; }
 .export .formats b { font-size: 20px; }
+/* 对话框里的按钮默认白底，选中的要另外指定，否则看不出选了哪个 */
+.export .formats button[aria-pressed='true'], .avatars .choices button[aria-pressed='true'] { background: var(--sun); }
 .account .export label { display: grid; gap: 4px; margin-top: 12px; font-size: 14px; }
 .account .export label.check { display: flex; align-items: center; gap: 8px; }
 .account .export input:not([type='checkbox']) { width: 100%; }
@@ -574,7 +577,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .welcome .welcome-start { padding: 14px; font-size: 19px; color: #fff; background: #ff4d6d; border-color: var(--ink); }
 .welcome .welcome-close { position: absolute; top: 10px; right: 10px; padding: 2px 9px; box-shadow: none; }
 @media (max-width: 640px) { .welcome { top: 72px; left: 50%; translate: -50% 0; width: calc(100% - 32px); padding: 22px 18px 18px; } .welcome h1 { font-size: 22px; } }
-.panel .about-link { display: block; margin: 14px auto 0; padding: 0 6px; font-size: 12px; opacity: 0.6; background: none; border: 0; box-shadow: none; text-decoration: underline; }
+.panel-links { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+.account.feedback textarea { width: 100%; font: inherit; padding: 8px 10px; border: 2.5px solid var(--ink); border-radius: 12px; resize: vertical; }
+.panel .about-link { display: block; margin: 0; padding: 0 6px; font-size: 12px; opacity: 0.6; background: none; border: 0; box-shadow: none; text-decoration: underline; }
 
 .welcome nav { display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(74, 59, 50, 0.2); }
 .welcome nav button { flex: 1; padding: 8px 4px; box-shadow: none; border-color: rgba(74, 59, 50, 0.35); }
@@ -662,10 +667,21 @@ main:has(.showcase) .trip-clock, main:has(.showcase) .trip-avatar { visibility: 
 .guide .my-list .picked-address { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
 
 /* 网站标志和工作室 LOGO */
-.welcome-logo { display: block; width: 60px; height: 60px; margin: 0 auto 8px; }
+.welcome-logo { display: block; width: 72px; height: 72px; margin: 0 auto 8px; }
 .about .studio-logo { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 12px; border-radius: 14px; }
-@media (max-width: 640px) { .welcome-logo { width: 44px; height: 44px; margin-bottom: 4px; } }
+@media (max-width: 640px) { .welcome-logo { width: 52px; height: 52px; margin-bottom: 4px; } }
 
-/* 署名里的工作室标志 */
-.studio-credit { font-weight: bold; white-space: nowrap; }
-.studio-credit img { margin-right: 4px; vertical-align: -3px; }
+/* 工作室标志，和地图版权分开放 */
+.studio-badge b { color: #ff4d6d; font-weight: inherit; }
+.studio-badge { position: fixed; right: 52px; bottom: 30px; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
+@media (max-width: 640px) { .studio-badge { right: auto; left: 10px; top: 62px; bottom: auto; font-size: 12px; } }
+
+/* 隐私政策和使用条款（body 不滚动，这里自己滚） */
+.legal { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); padding: 24px 16px 48px; }
+.legal article { max-width: 680px; margin: 0 auto; line-height: 1.7; }
+.legal h2 { margin: 24px 0 6px; font-size: 18px; }
+.legal p, .legal ul { margin-top: 8px; }
+.legal ul { padding-left: 22px; }
+.legal a, .legal-links a { color: var(--ink); }
+.legal .updated { opacity: 0.6; font-size: 13px; }
+.legal-links { margin-top: 14px; text-align: center; font-size: 12px; opacity: 0.7; }

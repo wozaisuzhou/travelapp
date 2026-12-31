@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" width="800" height="680" stroke="#3f3a3a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="190" cy="312" rx="150" ry="11" fill="#e4dcd0" stroke="none"/>
+<!-- suitcase -->
+<path fill="none" d="M84 196V150Q84 142 92 142H108"/>
+<rect x="44" y="194" width="80" height="94" rx="14" fill="#2fb5a0"/>
+<path fill="none" d="M66 196V286M102 196V286" stroke="#1f8c7c"/>
+<circle cx="62" cy="298" r="9" fill="#3f3a3a"/><circle cx="106" cy="298" r="9" fill="#3f3a3a"/>
+<circle cx="76" cy="232" r="15" fill="#ffd23f"/><path fill="#fffaf0" stroke-width="3" d="M68 232L85 225L79 241L76 234Z"/>
+<!-- tail -->
+<path fill="#6f7895" d="M170 226L116 214Q112 232 128 240L112 248Q132 266 178 254Z"/>
+<!-- legs -->
+<path fill="none" stroke="#f08a3c" stroke-width="9" d="M196 270L182 303M182 303H168M182 303L198 308M236 270L250 301M250 301L267 297M250 301L263 310"/>
+<!-- body -->
+<path fill="#c3cbdd" d="M160 208Q166 170 204 164Q196 130 204 104Q216 62 262 62Q310 64 314 112Q316 138 300 160Q320 196 298 238Q272 278 220 278Q158 276 160 208Z"/>
+<path fill="#5cc2a8" stroke="none" d="M205 148Q250 176 303 148Q299 158 298 164Q307 177 309 188Q252 210 203 166Z"/>
+<path fill="#9b83d6" stroke="none" d="M203 166Q252 210 309 188L310 200Q250 226 198 172Z"/>
+<!-- scarf -->
+<path fill="#ff4d6d" d="M202 150Q252 180 306 146L312 168Q254 204 199 172Z"/>
+<path fill="#ff4d6d" d="M210 172Q180 190 140 172Q148 190 140 204Q180 214 224 184Z"/>
+<!-- wing reaching back to the handle -->
+<path fill="#98a2bd" d="M238 194Q266 204 254 232Q232 260 190 246Q148 214 104 150Q102 138 114 138Q122 140 128 148Q164 190 196 192Q218 184 238 194Z"/>
+<path fill="none" stroke="#5d6683" stroke-width="8" d="M196 222L214 210M212 236L232 221"/>
+<!-- flight cap and goggles -->
+<path fill="#a9663c" d="M204 108Q202 58 260 58Q312 60 314 108Q290 86 258 88Q232 90 228 112Q228 134 218 146Q204 132 204 108Z"/>
+<path fill="none" stroke="#3f3a3a" stroke-width="11" d="M212 90Q256 60 312 88"/>
+<circle cx="250" cy="74" r="19" fill="#ffd23f"/><circle cx="250" cy="74" r="10" fill="#cdefff" stroke-width="3"/>
+<circle cx="293" cy="74" r="17" fill="#ffd23f"/><circle cx="293" cy="74" r="8.500" fill="#cdefff" stroke-width="3"/>
+<!-- face -->
+<circle cx="272" cy="118" r="23" fill="#fff"/><circle cx="277" cy="119" r="14" fill="#2b2626" stroke="none"/><circle cx="272" cy="113" r="5" fill="#fff" stroke="none"/>
+<path fill="#ff9a45" d="M305 126Q332 126 348 144Q326 152 304 146Z"/>
+<path fill="#fffaf0" d="M303 128Q304 112 318 115Q330 120 326 130Q314 134 303 128Z"/>
+<ellipse cx="256" cy="146" rx="11" ry="7" fill="#ff9fb0" stroke="none"/>
+</svg>
