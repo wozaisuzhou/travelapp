@@ -12,13 +12,14 @@ const NONE = { segments: [], stations: [] };
 export const cityKey = (place) => `${place.lng},${place.lat}`;
 
 // 车程太短不用画；开不过去返回空。路线服务器一时查不到时按直线画开车，不能变成直接飞到市区
-async function drive(from, to, limit) {
+// airport：去机场的路查不到时也按直线画，飞机只能从机场起落
+async function drive(from, to, limit, airport = false) {
   const direct = distanceKm(from, to);
   if (direct <= limit) return null;
   try {
     return await routeLeg(from, to, 'car');
   } catch (error) {
-    if (error instanceof NoRoute) return null;
+    if (error instanceof NoRoute && !airport) return null;
     return { mode: 'car', coords: [from, to], km: direct * 1.3, hours: (direct * 1.3) / 60 };
   }
 }
@@ -77,12 +78,12 @@ async function split(legs, points, picked, vias) {
       else whole();
       continue;
     }
-    // 离得远、而且开车能到的那一头才拆
+    // 离机场远的那一头才拆
     const ground = await Promise.all(
       ends.map((place, end) => {
         if (!ports[end]) return null;
         const [from, to] = end ? [ports[1], place] : [place, ports[0]];
-        return drive(at(from), at(to), AIRPORT_KM);
+        return drive(at(from), at(to), AIRPORT_KM, true);
       }),
     );
     if (!ground[0] && !ground[1] && !via) {
@@ -98,7 +99,9 @@ async function split(legs, points, picked, vias) {
     }
     hops.push(at(ground[1] ? ports[1] : ends[1]));
     const air = await Promise.all(hops.slice(1).map((to, i) => routeLeg(hops[i], to, 'plane')));
-    for (const part of [ground[0], ...air, ground[1]]) if (part) segments.push({ ...part, leg: index });
+    // 开车那段记下是哪个机场，路线详情里要写出来
+    const [out, back] = ground.map((part, end) => part && { ...part, port: ports[end].code });
+    for (const part of [out, ...air, back]) if (part) segments.push({ ...part, leg: index });
     ground.forEach((part, end) => part && stations.push({ name: ports[end].code, lng: ports[end].lng, lat: ports[end].lat }));
   }
   return { segments, stations };

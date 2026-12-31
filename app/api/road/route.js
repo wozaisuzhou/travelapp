@@ -24,16 +24,35 @@ function shape(from, to) {
   };
 }
 
+// 机场之类的坐标常落在跑道或院区中间，吸附不到公路：往四周挪几百米再试
+const NUDGES = [[0.012, 0.006], [-0.012, 0.006], [0.012, -0.006], [-0.012, -0.006]];
+
+async function findRoute(from, to) {
+  const ask = (a, b) => {
+    const waypoints = `lonlat:${a}|lonlat:${b}`;
+    return cached('routing', { waypoints, mode: 'drive' }, shape(a, b), 'snap');
+  };
+  const direct = await ask(from, to);
+  if (direct) return direct;
+  const move = ([lng, lat], [x, y]) => [Number((lng + x).toFixed(4)), Number((lat + y).toFixed(4))];
+  // 先挪终点，再挪起点
+  for (const end of [1, 0]) {
+    for (const nudge of NUDGES) {
+      const leg = await ask(end ? from : move(from, nudge), end ? move(to, nudge) : to);
+      if (leg) return leg;
+    }
+  }
+  return null;
+}
+
 export async function GET(request) {
   if (tooMany(request)) return fail('too_many', 429);
   const params = new URL(request.url).searchParams;
   const from = parsePoint(params.get('from'));
   const to = parsePoint(params.get('to'));
   if (!from || !to) return fail('bad_request', 400);
-  const waypoints = `lonlat:${from}|lonlat:${to}`;
   try {
-    const leg = await cached('routing', { waypoints, mode: 'drive' }, shape(from, to));
-    return Response.json({ leg });
+    return Response.json({ leg: await findRoute(from, to) });
   } catch (error) {
     console.error('road:', error.message);
     return fail('route_failed', 502);

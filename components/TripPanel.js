@@ -162,6 +162,20 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user, 
     return parts.length ? Math.max(0, parts.reduce((sum, s) => sum + s.hours, 0) - leg.hours) : 0;
   });
 
+  // 飞机、火车、轮船两头开车的部分（去机场、车站、码头），路线详情里单独列出
+  const ground = legs.map((leg, i) => {
+    const parts = trip.draw.segments.filter((s) => s.leg === i);
+    const main = parts.findIndex((s) => s.mode !== 'car');
+    if (main < 0) return [];
+    return parts.flatMap((s, j) => {
+      if (s.mode !== 'car') return [];
+      const end = j < main ? 0 : 1;
+      const stop = s.port ?? (leg.mode === 'train' ? '🚉' : '⚓');
+      const city = placeName(points[i + end], lang);
+      return [{ end, route: end ? `${stop} → ${city}` : `${city} → ${stop}`, km: s.km, hours: s.hours }];
+    });
+  });
+
   const { budget } = trip;
   const currency = budget?.currency ?? DEFAULT_CURRENCY[lang];
   const money = (amount) => formatMoney(amount, currency, t.htmlLang);
@@ -330,7 +344,7 @@ export default function TripPanel({ trip, goals, lang, tripList, onFocus, user, 
         <Legs
           key={`legs-${tripList.activeId}`}
           legs={legs} points={points} stops={stops} mode={mode} returnDate={trip.returnDate} returnTime={trip.returnTime} returnTicket={trip.returnTicket} returnMode={trip.returnMode}
-          onDate={trip.setDate} onTime={trip.setTime} onTicket={trip.setTicket} picked={trip.airports} onAirport={trip.setAirport} access={access} onMode={trip.setLegMode} lang={lang} money={money}
+          onDate={trip.setDate} onTime={trip.setTime} onTicket={trip.setTicket} picked={trip.airports} onAirport={trip.setAirport} access={access} ground={ground} onMode={trip.setLegMode} lang={lang} money={money}
           autoOpen={trip.ask === 'legs'} onOpened={trip.clearAsk}
           costOf={(i) => (i < stops.length ? stops[i].costs?.transport : home.costs?.transport)}
         />

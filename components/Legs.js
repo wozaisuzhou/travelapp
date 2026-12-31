@@ -165,7 +165,7 @@ export default function Legs(latest) {
 }
 
 // 出发前的分段详情：起终点、距离、时间、日期和机场 / 车站 / 码头（以后查票用）
-function LegsDialog({ onClose, legs, points, stops, returnDate, returnTime, returnTicket, returnMode, onDate, onTime, onTicket, picked, onAirport, access, onMode, costOf, money, lang }) {
+function LegsDialog({ onClose, legs, points, stops, returnDate, returnTime, returnTicket, returnMode, onDate, onTime, onTicket, picked, onAirport, access, ground, onMode, costOf, money, lang }) {
   const t = LANGUAGES[lang];
   const [airports, setAirports] = useState(null);
   const ref = useRef(null);
@@ -216,6 +216,11 @@ function LegsDialog({ onClose, legs, points, stops, returnDate, returnTime, retu
                 {Math.round(leg.km).toLocaleString(t.htmlLang)} km · {t.duration(leg.hours)}
                 {cost > 0 && ` · 💰 ${money(cost)}`}
               </small>
+              {ground?.[i]?.map((part) => (
+                <small key={part.end}>
+                  🚗 {part.route} · {Math.round(part.km).toLocaleString(t.htmlLang)} km · {t.duration(part.hours)}
+                </small>
+              ))}
               {leg.problem && <p className="message">{t[leg.problem](route, t[leg.wanted])}</p>}
               {(leg.problem || chosen) && (
                 <Choices
