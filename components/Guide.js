@@ -2,7 +2,6 @@
 
 import { COMMUNITY } from '../lib/features';
 import { useEffect, useState } from 'react';
-import { routeUrl } from '../lib/apps';
 import { cityIconUrl } from '../lib/cityIcons';
 import { LANGUAGES } from '../lib/i18n';
 import { displayName } from '../lib/names';
@@ -79,16 +78,6 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
       </a>
     );
 
-  // 路线和官网。酒店只给官网
-  const goButtons = (place) => (
-    <>
-      <a href={routeUrl({ lat: place.lat, lng: place.lng, query: `${place.name} ${area}` })} target="_blank" rel="noopener" title={t.info.route} aria-label={`${t.info.route}: ${place.name}`}>
-        🧭
-      </a>
-      {siteButton(place)}
-    </>
-  );
-
   const tripButton = (kind, item) => {
     const entry = { kind, name: item };
     const inTrip = hasItem(here, entry);
@@ -135,7 +124,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
         area={here} lang={lang} user={user} items={mine} hasItem={hasItem} onToggleItem={onToggleItem} onShared={() => setShared((n) => n + 1)}
         links={(item) => (
           <>
-            {goButtons(item)}
+            {siteButton(item)}
             {videoButton(item.name)}
           </>
         )}
@@ -160,7 +149,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
         {(sight) => (
           <li key={sight.name}>
             <span className="what">{sight.name}</span>
-            {goButtons(sight)}
+            {siteButton(sight)}
             {videoButton(sight.name)}
             {tripButton('sight', sight.name)}
           </li>
@@ -176,7 +165,7 @@ export default function Guide({ place, lang, onClose, onAddPlace, onAddToTrip, h
               {food.name}
               {food.note && <small>{food.note}</small>}
             </span>
-            {goButtons(food)}
+            {siteButton(food)}
             {videoButton(food.name)}
             {tripButton('food', food.name)}
           </li>

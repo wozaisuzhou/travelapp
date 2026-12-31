@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { routeUrl } from '../lib/apps';
 import { attractionsNear, km, MAX_DAYS, splitDays } from '../lib/dayPlan';
 import { LANGUAGES } from '../lib/i18n';
 
@@ -58,7 +57,6 @@ export default function DayPlan({ area, lang, hasItem, onToggleItem }) {
                 <li key={stop.id}>
                   {i > 0 && <small>↓ {t.plan.apart(km(stops[i - 1], stop).toFixed(1))}</small>}
                   <b>{stop.name}</b> {stop.allDay && <small>{t.plan.halfDay}</small>}{' '}
-                  <a href={routeUrl(stop)} target="_blank" rel="noopener" title={t.info.route} aria-label={`${t.info.route}: ${stop.name}`}>🧭</a>{' '}
                   {stop.website && (
                     <a href={stop.website} target="_blank" rel="noopener noreferrer" title={t.info.website} aria-label={`${t.info.website}: ${stop.name}`}>🔗</a>
                   )}

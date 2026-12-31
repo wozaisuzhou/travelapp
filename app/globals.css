@@ -665,3 +665,7 @@ main:has(.showcase) .trip-clock, main:has(.showcase) .trip-avatar { visibility: 
 .welcome-logo { display: block; width: 60px; height: 60px; margin: 0 auto 8px; }
 .about .studio-logo { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 12px; border-radius: 14px; }
 @media (max-width: 640px) { .welcome-logo { width: 44px; height: 44px; margin-bottom: 4px; } }
+
+/* 署名里的工作室标志 */
+.studio-credit { font-weight: bold; white-space: nowrap; }
+.studio-credit img { margin-right: 4px; vertical-align: -3px; }

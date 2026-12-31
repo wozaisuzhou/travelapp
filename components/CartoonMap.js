@@ -1,5 +1,6 @@
 'use client';
 
+import { STUDIO } from '../lib/about';
 import * as maplibregl from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
 import { LANGUAGES } from '../lib/i18n';
@@ -29,6 +30,9 @@ function arrangeMarkers(map, items) {
     if (leader.tag.textContent !== label) leader.tag.textContent = label;
   }
 }
+
+// 地图右下角的署名里带上工作室
+const STUDIO_CREDIT = `<span class="studio-credit"><img src="${STUDIO.mark}" alt="" width="16" height="16">${STUDIO.name}</span>`;
 
 export default function CartoonMap({ goals, focus, cartoon, lang, onPick, onExplore, trip }) {
   const container = useRef(null);
@@ -95,7 +99,7 @@ export default function CartoonMap({ goals, focus, cartoon, lang, onPick, onExpl
 
     if (attributionRef.current) map.removeControl(attributionRef.current);
     attributionRef.current = new maplibregl.AttributionControl({
-      customAttribution: LANGUAGES[lang].attribution,
+      customAttribution: [STUDIO_CREDIT, LANGUAGES[lang].attribution],
     });
     map.addControl(attributionRef.current, 'bottom-right');
   }, [lang]);
