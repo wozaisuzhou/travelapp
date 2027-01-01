@@ -5,7 +5,7 @@ export const metadata = { title: 'Privacy Policy · TripPigeon' };
 export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy">
-      <p>TripPigeon is a free trip planner and map animation tool made by SHUNJI Studio. We do not sell your data, show ads or use analytics or tracking tools.</p>
+      <p>TripPigeon is a free trip planner and map animation tool made by SHUNJI Studio. We do not sell your data or show ads.</p>
 
       <h2>What stays on your device</h2>
       <ul>
@@ -25,6 +25,9 @@ export default function Privacy() {
 
       <h2>Feedback</h2>
       <p>If you send us feedback, we store your message, the email address you give (optional), your language and, if you are signed in, a link to your account.</p>
+
+      <h2>Visitor statistics</h2>
+      <p>We use Vercel Web Analytics to count visits and page views. It does not use cookies. It records things like the page visited, the referring site, country, device type and browser. We remove everything after the page path from the address before it is sent, so shared trips and password reset links are not included.</p>
 
       <h2>Location</h2>
       <p>We ask for your location only when you choose to use it as a starting point. Your browser asks for permission first. The coordinates are used to look up the place name and become part of your trip.</p>

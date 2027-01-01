@@ -15,6 +15,7 @@
     "@mapbox/vector-tile": "^3.0.0",
     "@photostructure/tz-lookup": "^11.8.0",
     "@rapideditor/country-coder": "^6.0.0",
+    "@vercel/analytics": "^2.0.1",
     "docx": "^9.21.0",
     "maplibre-gl": "^6.23.1",
     "mediabunny": "^1.66.8",
