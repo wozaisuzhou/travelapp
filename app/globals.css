@@ -677,11 +677,11 @@ main:has(.showcase) .trip-clock, main:has(.showcase) .trip-avatar { visibility: 
 @media (max-width: 640px) { .studio-badge { right: auto; left: 10px; top: 62px; bottom: auto; font-size: 12px; } }
 
 /* 隐私政策和使用条款（body 不滚动，这里自己滚） */
-.legal { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); padding: 24px 16px 48px; }
-.legal article { max-width: 680px; margin: 0 auto; line-height: 1.7; }
-.legal h2 { margin: 24px 0 6px; font-size: 18px; }
-.legal p, .legal ul { margin-top: 8px; }
-.legal ul { padding-left: 22px; }
-.legal a, .legal-links a { color: var(--ink); }
-.legal .updated { opacity: 0.6; font-size: 13px; }
+.legal-page { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); padding: 24px 16px 48px; }
+.legal-page article { max-width: 680px; margin: 0 auto; line-height: 1.7; }
+.legal-page h2 { margin: 24px 0 6px; font-size: 18px; }
+.legal-page p, .legal-page ul { margin-top: 8px; }
+.legal-page ul { padding-left: 22px; }
+.legal-page a, .legal-links a { color: var(--ink); }
+.legal-page .updated { opacity: 0.6; font-size: 13px; }
 .legal-links { margin-top: 14px; text-align: center; font-size: 12px; opacity: 0.7; }

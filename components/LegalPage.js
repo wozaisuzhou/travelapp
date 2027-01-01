@@ -3,7 +3,7 @@ import { BRAND, CONTACT_EMAIL } from '../lib/about';
 
 export default function LegalPage({ title, children }) {
   return (
-    <div className="legal">
+    <div className="legal-page">
       <article>
         <p><a href="/">← {BRAND.name}</a></p>
         <h1>{title}</h1>
